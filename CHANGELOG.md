@@ -1,3 +1,35 @@
+# 1.7.0
+
+- Brings the UI and options up to Forever Thanks 0.1.0.23, using native Vanilla callbacks and timers.
+- Adds shared/character-specific custom text, caster and buff placeholders, and editable random whisper lists.
+- Keeps Whisper as the default and preserves automatic Say, built-in emotes, and custom text emotes on this client.
+- Requires buffs longer than five minutes, with verified duration in the chat fallback.
+- Adds movement-aware random animations, spaced replies to different casters, and cooldowns from 10 to 3600 seconds.
+- Adds the saved minimap hide/show option, square-map positioning, optional shared icon-bag registration, and click-to-toggle options.
+- Preserves the earlier fixes for settings reverting after logout, old group preferences, and legacy callback handling.
+
+# 1.6.3
+
+- Fixes all settings reverting after reload or logout on Vanilla clients by initializing only after SavedVariables are loaded.
+- Keeps GUI controls, slash commands, and minimap position bound to the actual saved settings table.
+- Fixes checkbox callbacks on clients that supply the legacy global `this` instead of a button argument.
+- Adds regression coverage for late SavedVariables loading and persistence of mode, delay, cooldown, group settings, emote style, custom messages, and ignored buffs.
+
+# 1.6.2
+
+- Fixes reply delay and per-caster cooldown reverting after editing the options window without pressing Enter.
+- Saves valid numbers as they are typed, including when another control is clicked or the window is closed.
+- Invalid entries restore the last valid value without clearing the other field.
+- Preserves an explicitly saved one-second reply delay on login instead of resetting it to five seconds.
+- Adds options-window regression tests, including Vanilla callbacks and reloading saved settings.
+
+# 1.6.1
+
+- Fixes the missing minimap icon using a 128x128 TGA texture of the blue Thank You artwork with the golden heart.
+- Places the button on the minimap's outer edge and above map artwork.
+- Adds dragging around the minimap, with the position saved between sessions.
+- Fixes the minimap tooltip callback for Vanilla clients.
+
 # 1.6.0
 
 - Adds an in-game options window opened with `/ot gui` or the minimap button.

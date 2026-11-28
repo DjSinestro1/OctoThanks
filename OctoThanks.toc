@@ -1,8 +1,9 @@
 ## Interface: 11200
 ## Title: OctoThanks
-## Notes: Automatically thank players who buff you.
-## Author: OctoWow
-## Version: 1.6.0
+## Notes: Automatic whispers, say, and emotes for player buffs lasting over five minutes.
+## Author: Sinestro
+## Version: 1.7.0
 ## SavedVariables: OctoThanksDB
+## SavedVariablesPerCharacter: OctoThanksCharDB
 
 OctoThanks.lua
