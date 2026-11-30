@@ -1,6 +1,6 @@
 # OctoThanks
 
-Automatic friendly thanks for OctoWoW / Turtle-style Vanilla clients, by Sinestro. Version 1.7.0 brings the options and features up to Forever Thanks 0.1.0.23 while keeping the older client APIs.
+Automatic friendly thanks for OctoWoW / Turtle-style Vanilla clients, by Sinestro. Version 1.7.1 brings the options and features up to Forever Thanks 0.1.0.23 while keeping the older client APIs.
 
 ## Features
 
@@ -9,9 +9,16 @@ Automatic friendly thanks for OctoWoW / Turtle-style Vanilla clients, by Sinestr
 - 28 varied replies, one custom reply, or your own random whisper list with no consecutive repeats when more than one line is available.
 - Shared or character-specific messages and lists. Use {name} for the caster and %s for the buff.
 - Five-second default reply delay; per-caster cooldowns from 10 to 3600 seconds (default 60). Replies to different players are spaced three seconds apart.
-- Group controls, suppression of whispers to party/raid buff casters, and ignored buffs by name or spell ID.
+- Group controls, exclusion of party/raid buff casters from every reply mode, and ignored buffs by name or spell ID.
 - Login/zoning settling prevents restored buffs from generating thanks. Random animated emotes wait briefly for movement to stop when movement data is available.
 - Saved settings, hideable/draggable heart minimap icon, square-map positioning, shared LibDBIcon icon-bag support when available, and click-to-toggle options.
+
+## Party and raid filters
+
+- **Allow thank-yous while grouped** unchecked: send no thank-yous while in a party or raid, including to outsiders.
+- **Do not thank party/raid buff casters** checked: exclude members of your own party/raid in every reply mode. Leave **Allow thank-yous while grouped** checked to continue thanking outsiders.
+
+The second checkbox now covers emotes as well as whispers (and Say on OctoWoW). Existing saved checkbox selections are preserved. `/ot groupthanks off` excludes group casters; `on` includes them. The older `groupwhisper` command remains a compatibility alias and now controls this same all-mode filter.
 
 ## Set up
 
@@ -39,7 +46,7 @@ Random animations use GetUnitSpeed when provided, otherwise stationary samples f
 - /ot emotetext Your emote, /ot emotetext default
 - /ot delay 5, /ot cooldown 60
 - /ot group on|off (groups is also accepted)
-- /ot groupwhisper on|off
+- /ot groupthanks on|off
 - /ot emotes thank|random
 - /ot ignore add|remove|list|clear <buff name or ID>
 - /ot minimap on|off

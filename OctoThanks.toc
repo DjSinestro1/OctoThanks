@@ -2,7 +2,7 @@
 ## Title: OctoThanks
 ## Notes: Automatic whispers, say, and emotes for player buffs lasting over five minutes.
 ## Author: Sinestro
-## Version: 1.7.0
+## Version: 1.7.1
 ## SavedVariables: OctoThanksDB
 ## SavedVariablesPerCharacter: OctoThanksCharDB
 

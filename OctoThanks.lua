@@ -18,7 +18,7 @@ local function IsGrouped()
         or (GetNumRaidMembers and GetNumRaidMembers() or 0) > 0
 end
 local addonName = "OctoThanks"
-local VERSION = "1.7.0"
+local VERSION = "1.7.1"
 local LOAD_SETTLE_SECONDS, AURA_QUIET_SECONDS, MAX_APPLICATION_AGE = 5, 1, 5
 local DEFAULT_DELAY = 5
 local MIN_COOLDOWN, MAX_COOLDOWN = 10, 3600
@@ -142,7 +142,8 @@ end
 local function ShouldSkip(guid)
     if not db.enabled then return true end
     if not db.groups and IsGrouped() then return true end
-    if db.channel == "WHISPER" and db.skipGroupWhispers and IsGroupCaster(guid) then
+    -- Keep the legacy saved key while excluding group casters in every mode.
+    if db.skipGroupWhispers and IsGroupCaster(guid) then
         return true
     end
     return false
@@ -694,10 +695,10 @@ SlashCmdList.OCTOTHANKS = function(input)
     elseif (cmd == "groups" or cmd == "group") and (rest == "on" or rest == "off") then
         db.groups = rest == "on"; Baseline()
         Say("Thanks while grouped: " .. (db.groups and "on" or "off"))
-    elseif cmd == "groupwhisper" and (rest == "on" or rest == "off") then
+    elseif (cmd == "groupthanks" or cmd == "groupwhisper") and (rest == "on" or rest == "off") then
         db.skipGroupWhispers = rest == "off"
         CancelPending()
-        Say("Group whispers: " .. (db.skipGroupWhispers and "off" or "on"))
+        Say("Group thanks (all modes): " .. (db.skipGroupWhispers and "off" or "on"))
     elseif cmd == "emotes" and (rest == "random" or rest == "thank") then
         db.emoteStyle = rest == "random" and "RANDOM" or "THANK"
         CancelPending()
@@ -769,7 +770,7 @@ SlashCmdList.OCTOTHANKS = function(input)
     else
         Say("/ot on | off | status | preview | debug | gui")
         Say("/ot mode whisper | say | emote (default: whisper)")
-        Say("/ot groups on|off ; /ot groupwhisper on|off ; /ot cooldown 60 ; /ot delay 5")
+        Say("/ot groups on|off ; /ot groupthanks on|off ; /ot cooldown 60 ; /ot delay 5")
         Say("/ot emotes thank|random ; /ot ignore add|remove|list|clear <name or ID>")
         Say("/ot minimap on|off")
         Say("/ot messagescope global|character ; /ot message <text>|random")
@@ -1030,7 +1031,7 @@ local function CreateOptions()
         Baseline()
         RefreshOptions()
     end)
-    f.groupWhisper = OptionsCheck(f, "Do not whisper party/raid buff casters", 20, -156, function(button)
+    f.groupWhisper = OptionsCheck(f, "Do not thank party/raid buff casters", 20, -156, function(button)
         db.skipGroupWhispers = button:GetChecked() and true or false
         CancelPending()
         RefreshOptions()

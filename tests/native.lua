@@ -26,10 +26,11 @@ local function make(saved, character, legacy, chatOnly, late)
         return f
     end
     e.GetNumPartyMembers=function() return h.party and 1 or 0 end
-    e.GetNumRaidMembers=function() return 0 end
+    e.GetNumRaidMembers=function() return h.raid and 1 or 0 end
     e.UnitName=function(unit)
         if unit=="player" then return "Self" end
         if unit=="party1" then return h.party end
+        if unit=="raid1" then return h.raid end
         if h.noName then return nil end
         return h.names[unit] or "Friend"
     end
@@ -105,7 +106,8 @@ test("disable, mode changes, zoning, ignored buffs, and groups",function()
         h:advance(4); eq(#h.sent,0); eq(#h.emotes,0)
     end
     local h=make({skipGroupWhispers=true,delay=0}); h.party="Friend"; h:buff(); h:advance(1); eq(#h.sent,0)
-    h:cmd("mode emote"); h:buff(); h:advance(1); eq(#h.emotes,1)
+    h:cmd("mode emote"); h:buff(); h:advance(1); eq(#h.emotes,0)
+    h:buff("Outsider"); h:advance(0.1); eq(#h.emotes,1)
     h=make({groups=false,delay=0}); h.party="Friend"; h:buff(); h:advance(1); eq(#h.sent,0)
 end)
 test("random whisper lists, placeholders, no-repeat, and character isolation",function()
@@ -152,5 +154,35 @@ test("ten-second cooldown and failed sends are safe",function()
     h=make({delay=0}); h.sendError=true; h:buff(); h:advance(1); eq(#h.sent,0)
     h=make({channel="EMOTE",delay=0}); h.emoteError=true; h:buff(); h:advance(1); eq(#h.emotes,1)
 end)
+
+test("party and raid filters cover every mode and both checkbox combinations",function()
+    for _, reply in ipairs({"WHISPER","EMOTE","CUSTOM","SAY"}) do
+        for _, roster in ipairs({"party","raid"}) do
+            for _, allow in ipairs({false,true}) do
+                for _, exclude in ipairs({false,true}) do
+                    for _, member in ipairs({false,true}) do
+                        local h=make({delay=0,channel=reply=="CUSTOM" and "EMOTE" or reply,
+                            emoteText=reply=="CUSTOM" and "thanks {name}!" or nil,
+                            groups=allow,skipGroupWhispers=exclude})
+                        h[roster]="Member";h:buff(member and "Member" or "Outsider");h:advance(0.1)
+                        eq(#h.sent+#h.emotes,allow and (not exclude or not member) and 1 or 0)
+                    end
+                end
+            end
+        end
+    end
+end)
+test("joining the group during the emote delay suppresses the reply",function()
+    local h=make({delay=1,channel="EMOTE",skipGroupWhispers=true})
+    h:buff("Member");h.party="Member";h:advance(1.1);eq(#h.emotes,0)
+end)
+test("groupthanks and groupwhisper commands control the same all-mode setting",function()
+    for _, command in ipairs({"groupthanks","groupwhisper"}) do
+        local h=make({delay=0,channel="EMOTE"});h.party="Member"
+        h:cmd(command.." off");h:buff("Member");h:advance(0.1);eq(#h.emotes,0)
+        h:cmd(command.." on");h:buff("Member");h:advance(0.1);eq(#h.emotes,1)
+    end
+end)
+
 for _,item in ipairs(tests) do item[2](); passed=passed+1; print("PASS "..item[1]) end
 print(passed.." OctoThanks native tests passed")
